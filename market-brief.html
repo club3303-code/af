@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<title>마켓브리프</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#131313;--border:#222;--accent:#c8f135;--red:#ff4d1c;--gold:#f5a623;--text:#e8e6df;--muted:#555;--font:'Noto Sans KR',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;min-height:-webkit-fill-available;overflow-x:hidden}
+.idx-bar{background:var(--accent);padding:0 12px;padding-top:env(safe-area-inset-top,0);min-height:calc(38px + env(safe-area-inset-top,0));display:flex;align-items:flex-end;justify-content:center}
+.idx-scroll{display:flex;align-items:center;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;justify-content:center;flex-wrap:nowrap;height:38px}
+.idx-scroll::-webkit-scrollbar{display:none}
+.idx-item{display:flex;align-items:center;gap:5px;white-space:nowrap;padding:0 11px;border-right:1px solid rgba(0,0,0,.15);font-size:13px;font-weight:500;color:#0a0a0a}
+.idx-item:last-of-type{border-right:none}
+.idx-lbl{font-weight:700;font-size:12px}
+.chg-up{color:#004d00;font-weight:600}
+.chg-dn{color:#7a0000;font-weight:600}
+.chg-fl{color:#333}
+.idx-time{font-size:11px;color:rgba(0,0,0,.4);padding-left:8px;white-space:nowrap}
+.idx-msg{font-size:13px;font-weight:500;color:rgba(0,0,0,.6)}
+header{padding:22px 20px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.logo{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.logo em{color:var(--accent);font-style:normal}
+.logo-sub{font-size:13px;font-weight:300;color:var(--muted);margin-top:4px}
+.hd-r{text-align:right;line-height:2}
+.clock{font-size:22px;font-weight:500;color:var(--accent);letter-spacing:.05em;display:block}
+.hd-sm{font-size:12px;font-weight:300;color:var(--muted);display:block}
+.ctl{padding:12px 20px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:var(--font);font-size:13px;font-weight:500;padding:9px 18px;cursor:pointer;-webkit-appearance:none;border-radius:0;transition:background .2s,color .2s}
+.btn:hover,.btn:active{background:var(--accent);color:#0a0a0a}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.sp svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{font-size:12px;font-weight:300;color:var(--muted)}
+.main{padding:18px 20px;max-width:960px;margin:0 auto}
+.sec{font-size:11px;font-weight:500;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px}
+.kc{background:var(--card);padding:18px;position:relative;overflow:hidden;animation:fu .4s ease both}
+.kc.f{grid-column:span 2;background:#12180a}
+.knum{position:absolute;top:5px;right:12px;font-size:52px;font-weight:900;color:var(--border);line-height:1;pointer-events:none;letter-spacing:-.03em}
+.kc.f .knum{font-size:76px;color:#1b270e}
+.kb{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.08em;padding:3px 8px;margin-bottom:9px}
+.bu{background:rgba(200,241,53,.12);color:var(--accent)}
+.bd{background:rgba(255,77,28,.12);color:var(--red)}
+.bn{background:rgba(255,255,255,.06);color:#777}
+.kt{font-size:18px;font-weight:700;margin-bottom:8px;line-height:1.3;position:relative;z-index:1}
+.kc.f .kt{font-size:23px}
+.ks{font-size:13px;font-weight:300;color:#888;line-height:1.75;position:relative;z-index:1}
+.ki{margin-top:11px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dh{background:var(--red);box-shadow:0 0 5px var(--red)}
+.dm{background:var(--gold);box-shadow:0 0 5px var(--gold)}
+.dl{background:var(--muted)}
+.ld{padding:56px 0;text-align:center}
+.bars{display:flex;gap:4px;justify-content:center;margin-bottom:14px}
+.bars span{width:3px;background:var(--accent);border-radius:2px;animation:bar 1s ease-in-out infinite}
+.bars span:nth-child(1){height:18px;animation-delay:0s}
+.bars span:nth-child(2){height:30px;animation-delay:.1s}
+.bars span:nth-child(3){height:26px;animation-delay:.2s}
+.bars span:nth-child(4){height:38px;animation-delay:.3s}
+.bars span:nth-child(5){height:22px;animation-delay:.4s}
+@keyframes bar{0%,100%{opacity:.25;transform:scaleY(.5)}50%{opacity:1;transform:scaleY(1)}}
+.lt{font-size:13px;font-weight:300;color:var(--muted)}
+.er{padding:36px 20px;text-align:center;border:1px dashed #333;grid-column:1/-1}
+.er p{font-size:13px;font-weight:300;color:var(--muted);margin-top:6px}
+footer{padding:16px 20px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0));border-top:1px solid var(--border);font-size:12px;font-weight:300;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;max-width:960px;margin:0 auto}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.logo{font-size:24px}.kgrid{grid-template-columns:1fr}.kc.f{grid-column:span 1}.kc.f .kt{font-size:18px}.idx-scroll{justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<div class="idx-bar">
+  <div class="idx-scroll" id="idx-scr"><span class="idx-msg">지수 불러오는 중…</span></div>
+</div>
+
+<header>
+  <div>
+    <div class="logo">MARKET<em>BRIEF</em></div>
+    <div class="logo-sub">세계경제 · 한국주식 · 오늘의 키워드</div>
+  </div>
+  <div class="hd-r">
+    <span class="clock" id="clock">--:--:--</span>
+    <span class="hd-sm" id="hd-date">KST</span>
+    <span class="hd-sm" id="hd-upd">마지막 업데이트: —</span>
+  </div>
+</header>
+
+<div class="ctl">
+  <button class="btn" id="rbtn" onclick="loadAll()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+    지금 업데이트
+  </button>
+  <span class="note">매일 08:00 KST 자동 갱신 · 지수 5분마다 갱신</span>
+</div>
+
+<div class="main">
+  <div class="sec">오늘의 주목 키워드 TOP 10</div>
+  <div class="kgrid" id="kgrid">
+    <div class="ld" style="grid-column:1/-1">
+      <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="lt">시장 데이터 분석 중…</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>MARKETBRIEF — 개인 사용</span>
+  <span id="ftnote">AI 분석 · Claude API</span>
+</footer>
+
+<script>
+// ── 시계 ──
+function kst(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}))}
+function tick(){
+  const k=kst();
+  document.getElementById('clock').textContent=k.toTimeString().slice(0,8);
+  document.getElementById('hd-date').textContent=k.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})+' KST';
+}
+setInterval(tick,1000);tick();
+
+// ── 지수 ──
+const SYMS=[
+  {s:'^KS11',l:'KOSPI',sf:''},
+  {s:'^KQ11',l:'KOSDAQ',sf:''},
+  {s:'^GSPC',l:'S&P500',sf:''},
+  {s:'^IXIC',l:'NASDAQ',sf:''},
+  {s:'^N225',l:'NIKKEI',sf:''},
+  {s:'USDKRW=X',l:'USD/KRW',sf:'₩'},
+  {s:'GC=F',l:'금',sf:'$'},
+  {s:'CL=F',l:'WTI',sf:'$'},
+  {s:'^TNX',l:'미10Y채',sf:'%'},
+];
+function fp(v,s){
+  if(s==='USDKRW=X') return Math.round(v).toLocaleString('ko-KR');
+  if(s==='^TNX') return v.toFixed(2);
+  if(v>=1000) return v.toLocaleString('ko-KR',{maximumFractionDigits:2});
+  return v.toFixed(2);
+}
+async function fetchIdx(){
+  const q=SYMS.map(i=>i.s).join(',');
+  const base=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(q)}&fields=regularMarketPrice,regularMarketChangePercent`;
+  const tries=[
+    `https://corsproxy.io/?${encodeURIComponent(base)}`,
+    `https://api.allorigins.win/get?url=${encodeURIComponent(base)}`,
+    base
+  ];
+  let qs=null;
+  for(const u of tries){
+    try{
+      const r=await fetch(u,{cache:'no-cache'});
+      if(!r.ok) continue;
+      let j=await r.json();
+      if(j.contents) j=JSON.parse(j.contents);
+      qs=j?.quoteResponse?.result;
+      if(qs&&qs.length) break;
+    }catch(_){continue}
+  }
+  const el=document.getElementById('idx-scr');
+  if(!qs||!qs.length){el.innerHTML='<span class="idx-msg" style="opacity:.55">지수 일시 불가</span>';return}
+  const t=kst().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  el.innerHTML=SYMS.map(c=>{
+    const q=qs.find(d=>d.symbol===c.s);if(!q)return'';
+    const p=fp(q.regularMarketPrice,c.s);
+    const pct=q.regularMarketChangePercent;
+    const cls=pct>0.05?'chg-up':pct<-0.05?'chg-dn':'chg-fl';
+    const a=pct>0.05?'▲':pct<-0.05?'▼':'—';
+    const disp=c.sf==='₩'?p+c.sf:c.sf==='%'?p+c.sf:c.sf==='$'?c.sf+p:p;
+    return `<span class="idx-item"><span class="idx-lbl">${c.l}</span><span>${disp}</span><span class="${cls}">${a}${Math.abs(pct).toFixed(2)}%</span></span>`;
+  }).join('')+`<span class="idx-time">${t} KST</span>`;
+}
+fetchIdx();
+setInterval(fetchIdx,5*60*1000);
+
+// ── 키워드 ──
+const CK='mb_v4',TTL=55*60*1000;
+function gc(){try{const r=localStorage.getItem(CK);if(!r)return null;const{ts,d}=JSON.parse(r);if(Date.now()-ts<TTL)return d;return null}catch{return null}}
+function sc(d){try{localStorage.setItem(CK,JSON.stringify({ts:Date.now(),d}))}catch(_){}}
+
+function bdir(v){return v==='up'?'<span class="kb bu">▲ 상승 모멘텀</span>':v==='down'?'<span class="kb bd">▼ 하락 압력</span>':'<span class="kb bn">◈ 중립 관찰</span>'}
+function bimp(v){return v==='high'?`<span class="dot dh"></span><span style="color:var(--red)">시장 영향도 높음</span>`:v==='medium'?`<span class="dot dm"></span><span style="color:var(--gold)">시장 영향도 중간</span>`:`<span class="dot dl"></span><span style="color:var(--muted)">관찰 필요</span>`}
+
+function renderKW(list){
+  document.getElementById('kgrid').innerHTML=list.map((k,i)=>`
+    <div class="kc${i===0?' f':''}" style="animation-delay:${i*.05}s">
+      <div class="knum">${String(i+1).padStart(2,'0')}</div>
+      ${bdir(k.direction)}
+      <div class="kt">${k.keyword}</div>
+      <div class="ks">${k.summary}</div>
+      <div class="ki">${bimp(k.impact)}</div>
+    </div>`).join('');
+}
+function renderErr(msg){
+  document.getElementById('kgrid').innerHTML=`
+    <div class="er">
+      <div style="color:var(--red);font-size:13px;font-weight:500">⚠ 로드 실패</div>
+      <p>${msg||'잠시 후 다시 시도해 주세요.'}</p>
+      <p style="margin-top:6px;font-size:11px;color:#444">파일을 로컬에서 열면 API가 차단됩니다. GitHub Pages 등 URL로 접속해야 합니다.</p>
+    </div>`;
+}
+
+async function loadBriefing(){
+  const btn=document.getElementById('rbtn');
+  btn.classList.add('sp');btn.disabled=true;
+  const cached=gc();
+  if(cached){
+    renderKW(cached.keywords);
+    document.getElementById('hd-upd').textContent='마지막 업데이트: '+cached.at;
+    btn.classList.remove('sp');btn.disabled=false;return;
+  }
+  document.getElementById('kgrid').innerHTML=`<div class="ld" style="grid-column:1/-1"><div class="bars"><span></span><span></span><span></span><span></span><span></span></div><div class="lt">최신 뉴스 검색 & 분석 중… (30~60초)</div></div>`;
+  const today=kst().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2500,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        system:`당신은 세계 경제 및 한국 주식시장 전문 분석가입니다. 오늘은 ${today}입니다.
+반드시 웹 검색으로 오늘의 최신 뉴스를 먼저 확인한 후 분석하세요. 구체적 수치, 기업명, 국가명을 포함하세요.
+응답은 순수 JSON만 반환. 마크다운 없이.
+{"keywords":[{"keyword":"키워드(10자이내)","summary":"구체적 수치·사건 포함 2~3문장","direction":"up|down|neutral","impact":"high|medium|low"}]}
+전쟁·지정학, 반도체, 배터리, 바이오, 건설·부동산, 금리·환율, 에너지, AI, 무역·관세, 정치 중 오늘 가장 주목도 높은 10개.`,
+        messages:[{role:'user',content:`${today} 오늘 세계경제·한국주식 주목 키워드 TOP 10을 최신 뉴스 검색 기반으로 JSON 반환해주세요.`}]
+      })
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+    const data=await res.json();
+    const raw=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    const m=raw.match(/\{[\s\S]*"keywords"[\s\S]*\}/);
+    if(!m) throw new Error('응답 파싱 실패');
+    const parsed=JSON.parse(m[0]);
+    if(!parsed.keywords?.length) throw new Error('키워드 없음');
+    const at=kst().toLocaleString('ko-KR');
+    sc({keywords:parsed.keywords,at});
+    renderKW(parsed.keywords);
+    document.getElementById('hd-upd').textContent='마지막 업데이트: '+at;
+    document.getElementById('ftnote').textContent='업데이트: '+at;
+  }catch(e){console.error(e);renderErr(e.message)}
+  finally{btn.classList.remove('sp');btn.disabled=false}
+}
+
+function loadAll(){fetchIdx();loadBriefing()}
+
+function sched8(){
+  const k=kst(),n=new Date(k);n.setHours(8,0,0,0);
+  if(k>=n) n.setDate(n.getDate()+1);
+  setTimeout(()=>{try{localStorage.removeItem(CK)}catch(_){}loadAll();setInterval(()=>{try{localStorage.removeItem(CK)}catch(_){}loadAll()},86400000)},n-k);
+}
+
+loadAll();
+sched8();
+</script>
+</body>
+</html>
